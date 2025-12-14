@@ -1,4 +1,4 @@
-
+import { randomUUID } from "crypto";
 export const setRefreshTokenCookie = (res, token) => {
   res.cookie("refreshToken", token, {
     httpOnly: true,                              
@@ -16,4 +16,21 @@ export const clearRefreshTokenCookie = (res) => {
     sameSite: "Strict",
     path: "/",
   });
+};
+
+export const ensureCartSession = (req, res, next) => {
+  let sessionToken = req.cookies?.sessionToken;
+
+  if (!sessionToken) {
+    sessionToken = randomUUID();
+    res.cookie("sessionToken", sessionToken, {
+      httpOnly: true,
+      secure: false,
+      sameSite: "Lax",
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+    });
+  }
+
+  req.sessionToken = sessionToken;
+  next();
 };

@@ -1,9 +1,6 @@
 import { catchAsync } from "../../utils/error-handling.js";
 import * as userService from "./user.service.js";
 
-// ===============================
-// CHANGE PASSWORD
-// ===============================
 export const changePassword = catchAsync(async (req, res) => {
   const { oldPassword, newPassword } = req.body;
 
@@ -15,13 +12,9 @@ export const changePassword = catchAsync(async (req, res) => {
   });
 });
 
-// ===============================
-// DELETE ACCOUNT
-// ===============================
 export const deleteAccount = catchAsync(async (req, res) => {
   await userService.deleteAccount(req.user.id);
 
-  // clear refresh token cookie (if used)
   res.clearCookie("refreshToken", {
     httpOnly: true,
     secure: true,

@@ -1,6 +1,5 @@
 import { AppError } from "../utils/appError.js";
 
-// Validate Body
 export const validateBody = (schema) => {
   return (req, res, next) => {
     const { error } = schema.validate(req.body, { abortEarly: false });
@@ -9,7 +8,7 @@ export const validateBody = (schema) => {
   };
 };
 
-// Validate Query
+
 export const validateQuery = (schema) => {
   return (req, res, next) => {
     const { error } = schema.validate(req.query, { abortEarly: false });
@@ -18,7 +17,7 @@ export const validateQuery = (schema) => {
   };
 };
 
-// Validate Params
+
 export const validateParams = (schema) => {
   return (req, res, next) => {
     const { error } = schema.validate(req.params, { abortEarly: false });
@@ -27,5 +26,4 @@ export const validateParams = (schema) => {
   };
 };
 
-// 🔥 دعم للنسخة القديمة التي يستخدمها auth.routes.js
 export const validationMiddleware = validateBody;

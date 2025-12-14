@@ -8,6 +8,8 @@ import profileRouter from "../modules/profile/profile.routes.js";
 import addressRouter from "../modules/address/address.routes.js";
 import catogryRouter from "../modules/category/category.routes.js";
 import productRouter from "../modules/product/product.routes.js";
+import cartRouter from "../modules/cart/cart.routes.js";
+import orederRouter from "../modules/order/order.routes.js";
 const controllerHandler = (app) => {
   app.use(
     cors({
@@ -23,7 +25,7 @@ const controllerHandler = (app) => {
     next();
   });
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }));  // ← أضف هذا
+app.use(express.urlencoded({ extended: true }));  
 app.use(cookieParser());
 
 
@@ -34,6 +36,8 @@ app.use(cookieParser());
   app.use("/address", addressRouter);
   app.use("/category", catogryRouter);
   app.use ("/product", productRouter)
+  app.use("/cart", cartRouter);
+  app.use("/oreder",orederRouter);
   app.get("/", (req, res) => {
     res.json({ message: "🚀 API running successfully" });
   });

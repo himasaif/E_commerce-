@@ -7,7 +7,6 @@ import * as userController from "./user.controller.js";
 
 const userRouter = Router();
 
-// CHANGE PASSWORD
 userRouter.put(
   "/change-password",
   authMiddleware,
@@ -15,7 +14,7 @@ userRouter.put(
   userController.changePassword
 );
 
-// DELETE ACCOUNT
+
 userRouter.delete(
   "/account",
   authMiddleware,

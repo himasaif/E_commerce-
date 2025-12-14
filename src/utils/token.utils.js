@@ -5,7 +5,7 @@ export const generateAccessToken = (payload) => {
     {
       id: payload.id,
       email: payload.email,
-      role: payload.role || "user", // optional
+      role: payload.role || "user", 
     },
     process.env.JWT_ACCESS_SECRET,
     {

@@ -1,9 +1,8 @@
-// src/modules/product/product.repository.js
 import { prisma } from "../../config/prisma.js";
 
-// ===============================
-// Create Product
-// ===============================
+// -------------------------------
+// CREATE PRODUCT
+// -------------------------------
 export const createProduct = async (data) => {
   return prisma.product.create({
     data: {
@@ -13,115 +12,158 @@ export const createProduct = async (data) => {
       description: data.description,
       categoryId: data.categoryId,
 
-      images: {
-        create: data.images.map((url) => ({ url })),
-      },
+      ...(data.images?.length
+        ? {
+            images: {
+              create: data.images.map((img) => ({
+                url: img.url,
+                publicId: img.publicId,
+              })),
+            },
+          }
+        : {}),
 
-      types: {
-        create: data.types.map((t) => ({
-          name: t.name,
-          value: t.value,
-        })),
-      },
+      ...(data.types?.length
+        ? {
+            types: {
+              create: data.types.map((t) => ({
+                name: t.name,
+                value: t.value ?? t.name,
+              })),
+            },
+          }
+        : {}),
     },
-    include: {
-      images: true,
-      types: true,
-      category: true,
-    },
+    include: { images: true, types: true, category: true },
   });
 };
 
-// ===============================
-// Get Products (Search + Filters + Sort + Pagination)
-// ===============================
-export const getAllProducts = async (query) => {
-  const page = Number(query.page) || 1;
-  const limit = Number(query.limit) || 10;
-  const skip = (page - 1) * limit;
+// -------------------------------
+// GET PRODUCT BY ID (FULL DETAILS)
+// -------------------------------
 
-  const filters = {
-    isDeleted: false,
-  };
 
-  if (query.search) {
-    filters.name = { contains: query.search, mode: "insensitive" };
-  }
-
-  if (query.minPrice || query.maxPrice) {
-    filters.price = {};
-    if (query.minPrice) filters.price.gte = Number(query.minPrice);
-    if (query.maxPrice) filters.price.lte = Number(query.maxPrice);
-  }
-
-  let orderBy = {};
-  if (query.sort === "price_asc") orderBy = { price: "asc" };
-  if (query.sort === "price_desc") orderBy = { price: "desc" };
-  if (query.sort === "newest") orderBy = { createdAt: "desc" };
-  if (query.sort === "oldest") orderBy = { createdAt: "asc" };
-
-  const [products, total] = await Promise.all([
-    prisma.product.findMany({
-      where: filters,
-      skip,
-      take: limit,
-      orderBy,
-      include: {
-        images: true,
-        types: true,
-        category: true,
-      },
-    }),
-
-    prisma.product.count({ where: filters }),
-  ]);
-
-  return {
-    products,
-    total,
-    page,
-    limit,
-    totalPages: Math.ceil(total / limit),
-  };
-};
-// ===============================
-// Get one product
-// ===============================
-export const getProductById = async (id) => {
-  return prisma.product.findFirst({
-    where: { id: Number(id), isDeleted: false },
-    include: {
-      images: true,
-      types: true,
-      category: true,
-    },
+// -------------------------------
+// GET PRODUCT WITH IMAGES ONLY (used in update logic)
+// -------------------------------
+export const getProductWithImages = async (id) => {
+  return prisma.product.findUnique({
+    where: { id },
+    include: { images: true, types: true },
   });
 };
 
-// ===============================
-// Update product
-// ===============================
-export const updateProduct = async (id, data) => {
+// -------------------------------
+// DELETE IMAGES BY IDS
+// -------------------------------
+export const deleteImagesByIds = async (ids) => {
+  return prisma.productImage.deleteMany({
+    where: { id: { in: ids } },
+  });
+};
+
+// -------------------------------
+// ADD NEW IMAGES
+// -------------------------------
+export const createImages = async (productId, images) => {
+  return prisma.productImage.createMany({
+    data: images.map((img) => ({
+      productId,
+      url: img.url,
+      publicId: img.publicId,
+    })),
+  });
+};
+
+// -------------------------------
+// REPLACE TYPES
+// -------------------------------
+export const replaceTypes = async (productId, types) => {
+  await prisma.productType.deleteMany({ where: { productId } });
+
+  if (types.length > 0) {
+    await prisma.productType.createMany({
+      data: types.map((t) => ({
+        productId,
+        name: t.name,
+        value: t.value,
+      })),
+    });
+  }
+};
+
+// -------------------------------
+// UPDATE PRODUCT FIELDS ONLY
+// -------------------------------
+export const updateProductFields = async (id, fields) => {
   return prisma.product.update({
-    where: { id: Number(id) },
-    data,
-    include: {
-      images: true,
-      types: true,
-      category: true,
-    },
+    where: { id },
+    data: fields,
+    include: { images: true, types: true, category: true },
   });
 };
 
-// ===============================
-// Soft delete (mark deleted)
-// ===============================
+// -------------------------------
+// SOFT DELETE
+// -------------------------------
 export const softDeleteProduct = async (id) => {
   return prisma.product.update({
+    where: { id },
+    data: { isDeleted: true, deletedAt: new Date() },
+  });
+};
+
+export const getProductById = async (id) => {
+  return prisma.product.findUnique({
     where: { id: Number(id) },
-    data: {
-      isDeleted: true,
-      deletedAt: new Date(),
+    include: {
+      images: true,
+      types: true,
+      category: true,
     },
   });
+};
+
+
+export const getAllProducts = async (query = {}) => {
+  const {
+    page = 1,
+    limit = 20,
+    search,
+    categoryId,
+  } = query;
+
+  const where = {
+    isDeleted: false, // لو عندك soft delete
+    ...(categoryId ? { categoryId: Number(categoryId) } : {}),
+    ...(search
+      ? { name: { contains: String(search), mode: "insensitive" } }
+      : {}),
+  };
+
+  const skip = (Number(page) - 1) * Number(limit);
+
+  const data = await prisma.product.findMany({
+    where,
+    include: {
+      images: true,
+      types: true,
+      category: true,
+    },
+    orderBy: { createdAt: "desc" },
+    skip,
+    take: Number(limit),
+  });
+
+  const total = await prisma.product.count({ where });
+
+  return {
+    data,
+    meta: {
+      page: Number(page),
+      limit: Number(limit),
+      total,
+      pages: Math.ceil(total / Number(limit)),
+    },
+  };
 };

@@ -15,8 +15,6 @@ import { AppError } from "../../utils/appError.js";
 import { OAuth2Client } from "google-auth-library";
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
-
-/* ========================= REGISTER ========================= */
 export const registerUser = async (data) => {
   const { name, email, password, confirmPassword, phone } = data;
 
@@ -64,9 +62,6 @@ export const registerUser = async (data) => {
     userId: user.id,
   };
 };
-
-
-/* ========================= VERIFY OTP ========================= */
 export const verifyOtpService = async (otp, email) => {
   const user = await authRepository.findNotVerifiedUserByEmail(email);
 
@@ -79,9 +74,6 @@ export const verifyOtpService = async (otp, email) => {
 
   return { success: true, message: "Email verified successfully" };
 };
-
-
-/* ========================= LOGIN (SET COOKIE) ========================= */
 export const loginUser = async (req, email, password) => {
   const user = await authRepository.findUserByEmail(email);
   if (!user) throw new AppError("Invalid email or password", 400);
@@ -96,7 +88,6 @@ export const loginUser = async (req, email, password) => {
   const accessToken = generateAccessToken({ id: user.id, email: user.email });
   const refreshToken = generateRefreshToken({ id: user.id, email: user.email });
 
-  // set cookie
   setRefreshTokenCookie(req.res, refreshToken);
 
   return {
@@ -106,9 +97,6 @@ export const loginUser = async (req, email, password) => {
     user: { id: user.id, name: user.name, email: user.email },
   };
 };
-
-
-/* ========================= REFRESH TOKEN (FROM COOKIES) ========================= */
 export const refreshTokenService = async (req) => {
   const refreshToken = req.cookies?.refreshToken;
 
@@ -124,9 +112,6 @@ export const refreshTokenService = async (req) => {
 
   return { success: true, accessToken: newAccess };
 };
-
-
-/* ========================= LOGOUT (CLEAR COOKIE + BLACKLIST) ========================= */
 export const logoutUser = async (req) => {
   const refreshToken = req.cookies?.refreshToken;
 
@@ -147,9 +132,6 @@ export const logoutUser = async (req) => {
 
   return { success: true, message: "Logged out successfully" };
 };
-
-
-/* ========================= GOOGLE REGISTER (COOKIE) ========================= */
 export const googleRegisterService = async (req, idToken) => {
   if (!idToken) throw new AppError("Google token is required", 400);
 
@@ -182,9 +164,6 @@ export const googleRegisterService = async (req, idToken) => {
 
   return { success: true, message: "Google register successful", accessToken, user };
 };
-
-
-/* ========================= GOOGLE LOGIN (COOKIE) ========================= */
 export const googleLoginService = async (req, idToken) => {
   if (!idToken) throw new AppError("Google token is required", 400);
 

@@ -1,5 +1,3 @@
-// src/modules/product/product.routes.js
-
 import { Router } from "express";
 import * as productController from "./product.controller.js";
 import { upload } from "../../middleware/upload.middleware.js";
@@ -8,9 +6,9 @@ import * as productValidation from "../../validation/product.validation.js";
 
 const productRouter = Router();
 
-/* ===============================
-        CREATE PRODUCT
-================================*/
+// ----------------------------------------------------
+// CREATE PRODUCT
+// ----------------------------------------------------
 productRouter.post(
   "/create",
   upload.array("images", 5),
@@ -18,37 +16,42 @@ productRouter.post(
   productController.createProduct
 );
 
-/* ===============================
-       GET ALL PRODUCTS
-================================*/
+// ----------------------------------------------------
+// GET ALL PRODUCTS
+// ----------------------------------------------------
 productRouter.get(
   "/all-products",
   validateQuery(productValidation.queryProducts),
   productController.getAllProducts
 );
 
-/* ===============================
-        GET SINGLE PRODUCT
-================================*/
+// ----------------------------------------------------
+// GET SINGLE PRODUCT
+// ----------------------------------------------------
 productRouter.get(
   "/get-product/:id",
   validateParams(productValidation.productId),
   productController.getProduct
 );
 
-/* ===============================
-          UPDATE PRODUCT
-================================*/
+// ----------------------------------------------------
+// UPDATE PRODUCT (NEW IMAGES + KEEP/REMOVE)
+// ----------------------------------------------------
+;
 productRouter.put(
   "/update-product/:id",
+  upload.array("images", 5), // << مهم جداً
   validateParams(productValidation.productId),
-  validateBody(productValidation.updateProduct),
+   validateBody(productValidation.updateProduct),
   productController.updateProduct
 );
 
-/* ===============================
-          SOFT DELETE
-================================*/
+
+
+
+// ----------------------------------------------------
+// SOFT DELETE
+// ----------------------------------------------------
 productRouter.delete(
   "/delete-product/:id",
   validateParams(productValidation.productId),

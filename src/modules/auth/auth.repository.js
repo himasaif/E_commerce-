@@ -6,8 +6,6 @@ export const createUser = async (data) => {
       name: data.name,
       email: data.email,
 
-      // Register → password موجود
-      // Google → مش موجود → نحطه null بدون مشكلة
       password: data.password ?? null,
 
       phone: data.phone ?? null,
@@ -53,11 +51,10 @@ export const addTokenToBlacklist = async (token, userId, expiresAt) => {
   });
 };
 
-// ------------------ CHECK IF TOKEN IS BLACKLISTED ------------------
 export const isTokenBlacklisted = async (token) => {
   const blacklisted = await prisma.tokenBlacklist.findUnique({
     where: { token },
   });
 
-  return !!blacklisted; // true or false
+  return !!blacklisted; 
 };

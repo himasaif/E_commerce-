@@ -3,7 +3,6 @@ import * as profileService from "./profile.service.js";
 import { uploadToCloudinary } from "../../utils/uploadToCloudinary.utils.js";
 import { AppError } from "../../utils/appError.js";
 
-// GET PROFILE
 export const getProfile = catchAsync(async (req, res) => {
   const data = await profileService.getProfile(req.user.id);
 
@@ -13,7 +12,6 @@ export const getProfile = catchAsync(async (req, res) => {
   });
 });
 
-// UPDATE PROFILE DATA
 export const updateProfile = catchAsync(async (req, res) => {
   const data = await profileService.updateProfile(req.user.id, req.body);
 
@@ -24,7 +22,6 @@ export const updateProfile = catchAsync(async (req, res) => {
   });
 });
 
-// UPDATE AVATAR
 export const updateAvatar = catchAsync(async (req, res) => {
   if (!req.file) {
     throw new AppError("Please upload an image", 400);

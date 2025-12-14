@@ -3,12 +3,9 @@ import { EventEmitter } from "events";
 
 export const emitter = new EventEmitter();
 
-// MODE: DEV_LOG → يطبع بس
 const MODE = process.env.MAIL_MODE || "DEV_LOG";
 
 let transporter = null;
-
-// ----------- Build Transporter (Prod Only) -----------
 async function buildTransporter() {
   if (MODE === "DEV_LOG") return null;
 
@@ -27,7 +24,6 @@ async function buildTransporter() {
   });
 }
 
-// ----------- Lazy Transporter Loader -----------
 async function getTransporter() {
   if (MODE === "DEV_LOG") return null;
 
@@ -38,13 +34,10 @@ async function getTransporter() {
   return transporter;
 }
 
-// ----------- SEND EMAIL MAIN FUNCTION -----------
 export const sendEmail = async ({ to, subject, html }) => {
   if (!to || !subject) {
     throw new Error("sendEmail: Missing required fields");
   }
-
-  // DEV MODE → Print only
   if (MODE === "DEV_LOG") {
     console.log("====== DEV EMAIL ======");
     console.log("To:", to);
@@ -54,7 +47,6 @@ export const sendEmail = async ({ to, subject, html }) => {
     return;
   }
 
-  // PRODUCTION MODE → Send real email
   const trans = await getTransporter();
 
   const info = await trans.sendMail({
@@ -67,7 +59,6 @@ export const sendEmail = async ({ to, subject, html }) => {
   console.log("📨 Email sent:", info.messageId);
 };
 
-// ----------- EVENT LISTENER -----------
 emitter.on("sendEmail", async (payload) => {
   try {
     await sendEmail(payload);

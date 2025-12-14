@@ -18,7 +18,6 @@ export const getProfile = async (userId) => {
 export const updateProfile = async (userId, data) => {
   const updateData = { ...data };
 
-  // encrypt phone before saving
   if (data.phone) {
     updateData.phone = await Encryption(data.phone);
   }
@@ -32,7 +31,6 @@ export const updateAvatar = async (userId, avatarUrl) => {
   return profileRepo.updateAvatar(userId, avatarUrl);
 };
 
-// عشان نستخدمها بعد register مباشرة
 export const createProfileForUser = async (userId) => {
   return profileRepo.createProfile(userId);
 };

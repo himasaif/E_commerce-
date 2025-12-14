@@ -3,6 +3,14 @@ import { prisma } from "../../config/prisma.js";
 export const createCategory = (data) => {
   return prisma.category.create({ data });
 };
+export const findByNameAndParentId = (name, parentId) => {
+  return prisma.category.findFirst({
+    where: {
+      name,
+      parentId: parentId ?? null,
+    },
+  });
+};
 
 export const getAll = () => {
   return prisma.category.findMany({

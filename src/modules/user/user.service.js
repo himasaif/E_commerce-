@@ -2,7 +2,7 @@ import bcrypt from "bcrypt";
 import * as userRepo from "./user.repository.js";
 import { AppError } from "../../utils/appError.js";
 
-// CHANGE PASSWORD
+
 export const changePassword = async (userId, oldPassword, newPassword) => {
   const user = await userRepo.findUserById(userId);
   if (!user) throw new AppError("User not found", 404);
@@ -20,7 +20,6 @@ export const changePassword = async (userId, oldPassword, newPassword) => {
   return { message: "Password updated successfully" };
 };
 
-// DELETE ACCOUNT
 export const deleteAccount = async (userId) => {
   const user = await userRepo.findUserById(userId);
   if (!user) throw new AppError("User not found", 404);
